@@ -4,3 +4,4 @@ pyotp
 psycopg2-binary
 python-dotenv
 smartapi-python
+logzero
