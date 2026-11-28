@@ -1,0 +1,8 @@
+.env
+venv/
+__pycache__/
+OpenAPIScripMaster.json
+*.tmp
+failed_fetches.csv
+ema200_*.csv
+*.csv

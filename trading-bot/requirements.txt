@@ -1,0 +1,6 @@
+requests
+pandas
+pyotp
+psycopg2-binary
+python-dotenv
+smartapi-python

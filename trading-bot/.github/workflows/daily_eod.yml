@@ -1,0 +1,53 @@
+name: Daily EOD update
+
+on:
+  schedule:
+    - cron: "30 14 * * 1-5"      # 14:30 UTC = 20:00 IST, Monday to Friday
+  workflow_dispatch:              # manual "Run workflow" button
+    inputs:
+      date:
+        description: "Target date YYYY-MM-DD (blank = today IST)"
+        required: false
+        default: ""
+
+concurrency:
+  group: daily-eod
+  cancel-in-progress: false
+
+jobs:
+  eod-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEON_DB_URL: ${{ secrets.NEON_DB_URL }}
+      ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+      ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+      ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+      ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+      DATE_INPUT: ${{ github.event.inputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run EOD update
+        run: |
+          if [ -n "$DATE_INPUT" ]; then
+            python daily_eod_update.py --date "$DATE_INPUT"
+          else
+            python daily_eod_update.py
+          fi
+
+      - name: Save EMA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ema200-report
+          path: ema200_*.csv
+          if-no-files-found: ignore
