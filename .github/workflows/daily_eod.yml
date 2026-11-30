@@ -2,7 +2,7 @@ name: Daily EOD update
 
 on:
   schedule:
-    - cron: "30 14 * * 1-5"      # 14:30 UTC = 20:00 IST, Monday to Friday
+    - cron: "45 17 * * 1-5"      # 14:30 UTC = 20:00 IST, Monday to Friday
   workflow_dispatch:              # manual "Run workflow" button
     inputs:
       date:
